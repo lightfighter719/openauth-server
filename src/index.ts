@@ -19,7 +19,7 @@ const CLIENT_ID = "jessejesse-web";
 const REDIRECT_URI = "https://signin.jessejesse.com/complete";
 
 // Final destination after successful authentication.
-const HAWK_HOME = "https://hawk.jessejesse.com/";
+const HAWK_HOME = "https://me.jessejesse.com/";
 
 // OpenAuth subject definition
 const subjects = createSubjects({
