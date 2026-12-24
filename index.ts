@@ -12,9 +12,14 @@ import { createSubjects } from "@openauthjs/openauth/subject";
 
 import { object, string } from "valibot";
 
-// OAuth client configuration
+// OAuth configuration
 const CLIENT_ID = "jessejesse-web";
-const REDIRECT_URI = "https://hawk.jessejesse.com/";
+
+// OpenAuth callback stays on the authentication Worker.
+const REDIRECT_URI = "https://signin.jessejesse.com/complete";
+
+// Final destination after successful authentication.
+const HAWK_HOME = "https://hawk.jessejesse.com/";
 
 // OpenAuth subject definition
 const subjects = createSubjects({
@@ -24,7 +29,7 @@ const subjects = createSubjects({
 });
 
 export default {
-  fetch(request: Request, env: Env, ctx: ExecutionContext) {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext) {
     const url = new URL(request.url);
 
     // Visiting the auth domain root starts authorization.
@@ -38,6 +43,11 @@ export default {
       return Response.redirect(authorizationURL.toString(), 302);
     }
 
+    // Redirect the browser to Hawk after OpenAuth completes.
+    if (url.pathname === "/complete") {
+      return Response.redirect(HAWK_HOME, 302);
+    }
+
     return issuer({
       storage: CloudflareStorage({
         namespace: env.AUTH_STORAGE as CloudflareStorageOptions["namespace"],
@@ -45,7 +55,7 @@ export default {
 
       subjects,
 
-      // Only allow the registered client and callback.
+      // Only allow the registered client and Worker callback.
       allow: async ({ clientID, redirectURI }) => {
         return (
           clientID === CLIENT_ID &&
@@ -115,5 +125,3 @@ async function getOrCreateUser(
 
   return result.id;
 }
-
-
